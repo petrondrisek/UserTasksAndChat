@@ -3,7 +3,7 @@ using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using UserTasksAndChat.Data;
+using UserTasksAndChat.Infrastructure.Persistance;
 
 #nullable disable
 
@@ -17,16 +17,13 @@ namespace UserTasksAndChat.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "9.0.8");
 
-            modelBuilder.Entity("UserTasksAndChat.Models.Mission", b =>
+            modelBuilder.Entity("UserTasksAndChat.Domain.Entities.Mission", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("TEXT");
-
-                    b.Property<Guid>("CreatedById")
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime?>("Deadline")
@@ -36,23 +33,8 @@ namespace UserTasksAndChat.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.PrimitiveCollection<string>("Files")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
                     b.Property<bool>("IsCompleted")
                         .HasColumnType("INTEGER");
-
-                    b.Property<DateTime?>("LastChatMessageAt")
-                        .HasColumnType("TEXT");
-
-                    b.PrimitiveCollection<string>("RelatedUserIds")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.PrimitiveCollection<string>("Tags")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -61,19 +43,12 @@ namespace UserTasksAndChat.Migrations
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("TEXT");
 
-                    b.Property<Guid?>("UserId")
-                        .HasColumnType("TEXT");
-
                     b.HasKey("Id");
-
-                    b.HasIndex("CreatedById");
-
-                    b.HasIndex("UserId");
 
                     b.ToTable("Missions");
                 });
 
-            modelBuilder.Entity("UserTasksAndChat.Models.MissionChat", b =>
+            modelBuilder.Entity("UserTasksAndChat.Domain.Entities.MissionChat", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -97,38 +72,87 @@ namespace UserTasksAndChat.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MissionId");
-
                     b.HasIndex("UserId");
+
+                    b.HasIndex("MissionId", "CreatedAt");
 
                     b.ToTable("MissionChats");
                 });
 
-            modelBuilder.Entity("UserTasksAndChat.Models.MissionLastVisit", b =>
+            modelBuilder.Entity("UserTasksAndChat.Domain.Entities.MissionFile", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime>("LastVisitAt")
-                        .HasColumnType("TEXT");
-
                     b.Property<Guid>("MissionId")
                         .HasColumnType("TEXT");
 
-                    b.Property<Guid>("UserId")
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PublicPath")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("State")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TempPath")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
                     b.HasIndex("MissionId");
 
-                    b.HasIndex("UserId");
-
-                    b.ToTable("MissionLastVisits");
+                    b.ToTable("MissionFiles");
                 });
 
-            modelBuilder.Entity("UserTasksAndChat.Models.User", b =>
+            modelBuilder.Entity("UserTasksAndChat.Domain.Entities.MissionTag", b =>
+                {
+                    b.Property<Guid>("MissionId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("MissionId", "Name");
+
+                    b.HasIndex("Name");
+
+                    b.ToTable("MissionTags");
+                });
+
+            modelBuilder.Entity("UserTasksAndChat.Domain.Entities.MissionUser", b =>
+                {
+                    b.Property<Guid>("MissionId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("LastVisitAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("MissionId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("MissionUsers");
+                });
+
+            modelBuilder.Entity("UserTasksAndChat.Domain.Entities.User", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -177,23 +201,23 @@ namespace UserTasksAndChat.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("7a91c19e-640f-4829-b48d-aed6f5d43671"),
-                            CreatedAt = new DateTime(2023, 10, 1, 2, 0, 0, 0, DateTimeKind.Local),
+                            Id = new Guid("b6d21652-30b1-46e0-9519-e06560a6e3b9"),
+                            CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Email = "admin@admin.cz",
                             IsActive = true,
-                            Permissions = "[0,1,2]",
-                            UpdatedAt = new DateTime(2023, 10, 1, 2, 0, 0, 0, DateTimeKind.Local),
+                            Permissions = "[0,2,3]",
+                            UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Username = "admin"
                         });
                 });
 
-            modelBuilder.Entity("UserTasksAndChat.Models.UserRefreshToken", b =>
+            modelBuilder.Entity("UserTasksAndChat.Domain.Entities.UserRefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime>("CreatedAt")
+                    b.Property<DateTime>("ExpiresAt")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Token")
@@ -203,9 +227,6 @@ namespace UserTasksAndChat.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime>("ValidUntil")
-                        .HasColumnType("TEXT");
-
                     b.HasKey("Id");
 
                     b.HasIndex("UserId");
@@ -213,49 +234,15 @@ namespace UserTasksAndChat.Migrations
                     b.ToTable("UserRefreshTokens");
                 });
 
-            modelBuilder.Entity("UserTasksAndChat.Models.Mission", b =>
+            modelBuilder.Entity("UserTasksAndChat.Domain.Entities.MissionChat", b =>
                 {
-                    b.HasOne("UserTasksAndChat.Models.User", "CreatedBy")
-                        .WithMany()
-                        .HasForeignKey("CreatedById")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("UserTasksAndChat.Models.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId");
-
-                    b.Navigation("CreatedBy");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("UserTasksAndChat.Models.MissionChat", b =>
-                {
-                    b.HasOne("UserTasksAndChat.Models.Mission", null)
+                    b.HasOne("UserTasksAndChat.Domain.Entities.Mission", "Mission")
                         .WithMany("Messages")
                         .HasForeignKey("MissionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("UserTasksAndChat.Models.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("UserTasksAndChat.Models.MissionLastVisit", b =>
-                {
-                    b.HasOne("UserTasksAndChat.Models.Mission", "Mission")
-                        .WithMany()
-                        .HasForeignKey("MissionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("UserTasksAndChat.Models.User", "User")
+                    b.HasOne("UserTasksAndChat.Domain.Entities.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -266,9 +253,50 @@ namespace UserTasksAndChat.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("UserTasksAndChat.Models.UserRefreshToken", b =>
+            modelBuilder.Entity("UserTasksAndChat.Domain.Entities.MissionFile", b =>
                 {
-                    b.HasOne("UserTasksAndChat.Models.User", "User")
+                    b.HasOne("UserTasksAndChat.Domain.Entities.Mission", "Mission")
+                        .WithMany("Files")
+                        .HasForeignKey("MissionId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .IsRequired();
+
+                    b.Navigation("Mission");
+                });
+
+            modelBuilder.Entity("UserTasksAndChat.Domain.Entities.MissionTag", b =>
+                {
+                    b.HasOne("UserTasksAndChat.Domain.Entities.Mission", "Mission")
+                        .WithMany("Tags")
+                        .HasForeignKey("MissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Mission");
+                });
+
+            modelBuilder.Entity("UserTasksAndChat.Domain.Entities.MissionUser", b =>
+                {
+                    b.HasOne("UserTasksAndChat.Domain.Entities.Mission", "Mission")
+                        .WithMany("Users")
+                        .HasForeignKey("MissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("UserTasksAndChat.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Mission");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("UserTasksAndChat.Domain.Entities.UserRefreshToken", b =>
+                {
+                    b.HasOne("UserTasksAndChat.Domain.Entities.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -277,9 +305,15 @@ namespace UserTasksAndChat.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("UserTasksAndChat.Models.Mission", b =>
+            modelBuilder.Entity("UserTasksAndChat.Domain.Entities.Mission", b =>
                 {
+                    b.Navigation("Files");
+
                     b.Navigation("Messages");
+
+                    b.Navigation("Tags");
+
+                    b.Navigation("Users");
                 });
 #pragma warning restore 612, 618
         }
