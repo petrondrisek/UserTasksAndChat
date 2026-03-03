@@ -1,7 +1,4 @@
-﻿using MediatR;
-using UserTasksAndChat.Features._Shared;
-
-namespace UserTasksAndChat.Features.Auth.Login
+﻿namespace UserTasksAndChat.Features.Auth.Login
 {
     public class LoginEndpoint : IEndpoint
     {

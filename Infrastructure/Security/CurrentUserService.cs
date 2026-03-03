@@ -35,7 +35,7 @@ public class CurrentUserService : ICurrentUserService
         UserPermission userPerms = (UserPermission)permissionInt;
 
         return Enum.GetValues<UserPermission>()
-                       .Where(p => p != UserPermission.User && userPerms.HasFlag(p))
-                       .ToList();
+                   .Where(p => p != UserPermission.None && userPerms.HasFlag(p))
+                   .ToList();
     }
 }

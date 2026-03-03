@@ -16,9 +16,9 @@
 
             // Check if email already exists
             var exists = await _context.Users
-                                .AnyAsync(u => u.Email == request.Email, ct);
+                                .FirstOrDefaultAsync(u => u.Email == request.Email, ct);
 
-            if (exists)
+            if (exists != null && exists.Id != userId)
                 throw new ValidationException("User with this username or email already exists.");
 
             // Update

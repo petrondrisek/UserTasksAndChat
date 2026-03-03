@@ -26,7 +26,7 @@ namespace UserTasksAndChat.Features.User.ChangePassword
             if(user.Password != null)
             { 
                 if(_passHasher.VerifyHashedPassword(user, user.Password, request.Password) == PasswordVerificationResult.Failed)
-                    throw new UnauthorizedException($"Invalid password.");
+                    throw new ForbiddenException($"Invalid password.");
             }
 
             var newHashedPassword = _passHasher.HashPassword(user, request.NewPassword);

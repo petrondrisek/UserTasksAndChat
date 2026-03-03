@@ -6,6 +6,7 @@ DotNetEnv.Env.Load();
 JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
 
 var builder = WebApplication.CreateBuilder(args);
+
 // FileStorageService configuration
 builder.AddFileStorageConfiguration(); 
 

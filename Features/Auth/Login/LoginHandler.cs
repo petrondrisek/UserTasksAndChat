@@ -46,7 +46,8 @@ namespace UserTasksAndChat.Features.Auth.Login
             return new LoginResponse(
                 accessToken,
                 refreshTokenString,
-                user.ToResponse()
+                user.ToResponse(),
+                user.Password == null
             );
         }
     }
