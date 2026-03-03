@@ -15,7 +15,7 @@
 
         public async Task<Unit> Handle(LogoutCommand request, CancellationToken ct)
         {
-            var userId = _currentUser.UserId ?? throw new UnauthorizedException("Logout has to include user identificator.");
+            var userId = _currentUser.UserId ?? throw new ValidationException("Logout has to include user identificator.");
 
             var storedToken = await _context.UserRefreshTokens
                                                 .Where(u => u.Token == request.RefreshToken)

@@ -15,7 +15,7 @@
 
             RuleFor(x => x.NewPasswordRepeat)
                 .NotEmpty()
-                .Equal(x => x.Password)
+                .Equal(x => x.NewPassword)
                 .WithMessage("Password confirm failed. Passwords don't match.");
         }
     }

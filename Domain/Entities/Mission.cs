@@ -61,16 +61,16 @@
             var toUpdate = newUsers.Join(Users, req => req.UserId, db => db.UserId, (req, db) => new { Request = req, Db = db })
                                    .Where(x => x.Request.Type != x.Db.Type)
                                    .ToList();
-
-            foreach (var u in toAdd)
-            {
-                Users.Add(new MissionUser(Id, u.UserId, u.Type));
-            }
-
+            
             foreach(var u in toDelete)
             {
                 if (u.UserId == author) continue;
                 Users.Remove(u);
+            }
+
+            foreach (var u in toAdd)
+            {
+                Users.Add(new MissionUser(Id, u.UserId, u.Type));
             }
 
             foreach(var u in toUpdate)

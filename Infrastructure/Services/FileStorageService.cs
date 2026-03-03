@@ -76,7 +76,7 @@ namespace UserTasksAndChat.Infrastructure.Services
             var combinedPath = Path.GetFullPath(Path.Combine(_storageRoot, relativePath));
             if (!combinedPath.StartsWith(_storageRoot, StringComparison.OrdinalIgnoreCase))
             {
-                throw new UnauthorizedException("Access forbidden."); // throws when user leaves allowed directory
+                throw new ForbiddenException("Access forbidden."); // throws when user leaves allowed directory
             }
             return combinedPath;
         }

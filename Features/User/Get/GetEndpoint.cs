@@ -5,9 +5,10 @@
         public void MapEndpoint(IEndpointRouteBuilder app)
         {
             // Current logged user
-            app.MapGet("/api/user/me", async (ICurrentUserService user) =>
+            app.MapGet("/api/user/me", (ICurrentUserService user) =>
             {
                 return Results.Ok(new UserResponse(
+                        user.UserId ?? Guid.Empty,
                         user.Username,
                         user.Email,
                         "", 

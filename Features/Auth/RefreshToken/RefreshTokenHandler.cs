@@ -21,11 +21,11 @@
                                                 .FirstOrDefaultAsync(ct);
 
             if (storedToken == null || storedToken.ExpiresAt < DateTime.UtcNow)
-                throw new UnauthorizedException("Invalid refresh token.");
+                throw new ForbiddenException("Invalid refresh token.");
 
             var user = storedToken.User;
             if (user == null || !user.IsActive)
-                throw new UnauthorizedException("Invalid refresh token.");
+                throw new ForbiddenException("Invalid refresh token.");
 
             // Remove received refresh token
             _context.UserRefreshTokens.Remove(storedToken);
